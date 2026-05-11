@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARDOR — Where Passion Meets the Plate</title>
+  <meta name="description" content="ARDOR — Modern Spanish fine dining. Reserve your table today." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cormorant: ['Cormorant', 'serif'],
+            montserrat: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            ardor: {
+              red:    '#E63946',
+              gold:   '#D4AF37',
+              dark:   '#0F0F0F',
+              darker: '#0A0A0A',
+              mid:    '#111111',
+              muted:  '#9CA3AF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --red:    #E63946;
+      --gold:   #D4AF37;
+      --dark:   #0F0F0F;
+      --darker: #0A0A0A;
+      --mid:    #111111;
+      --muted:  #9CA3AF;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--dark); color: #F5F5F5; font-family: 'Montserrat', sans-serif; overflow-x: hidden; }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 2px; }
+
+    /* ─── Keyframes ─── */
+
+    @keyframes dish-spin {
+      from { transform: rotateY(0deg); }
+      to   { transform: rotateY(360deg); }
+    }
+
+    @keyframes ember-float {
+      0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0.8; }
+      50%  { transform: translateY(-60px) translateX(10px) scale(0.8); opacity: 0.5; }
+      100% { transform: translateY(-120px) translateX(-5px) scale(0.4); opacity: 0; }
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce-y {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(10px); }
+    }
+
+    @keyframes ripple {
+      0%   { transform: scale(0);   opacity: 0.6; }
+      100% { transform: scale(3.5); opacity: 0; }
+    }
+
+    @keyframes hero-glow-pulse {
+      0%, 100% { box-shadow: 0 0 60px rgba(230,57,70,0.3), 0 0 120px rgba(212,175,55,0.08); }
+      50%       { box-shadow: 0 0 90px rgba(230,57,70,0.5), 0 0 180px rgba(212,175,55,0.15); }
+    }
+
+    /* ─── Plate hover spin ─── */
+    .plate-spin img {
+      transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .plate-spin:hover img {
+      transform: rotate(360deg);
+    }
+
+    /* ─── Scroll reveal ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    .reveal.visible {
+      animation: fade-up 0.6s ease-out forwards;
+    }
+
+    /* ─── Tab content ─── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fade-up 0.3s ease-out forwards; }
+
+    /* ─── Drink card ripple ─── */
+    .drink-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .drink-card::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80px;
+      height: 80px;
+      margin: -40px 0 0 -40px;
+      border-radius: 50%;
+      background: rgba(230, 57, 70, 0.25);
+      transform: scale(0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .drink-card:hover::after {
+      animation: ripple 0.7s ease-out forwards;
+    }
+
+    /* ─── Input focus styles ─── */
+    input:focus, select:focus {
+      border-color: var(--red) !important;
+    }
+
+    /* ─── Reduced motion ─── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-5">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+    <!-- Logo -->
+    <a href="#hero" class="font-cormorant text-2xl font-bold tracking-widest text-white cursor-pointer select-none">
+      ARD<span class="text-ardor-red">O</span>R
+    </a>
+
+    <!-- Desktop nav -->
+    <ul class="hidden md:flex items-center gap-8 font-montserrat text-xs font-medium tracking-widest uppercase text-ardor-muted">
+      <li><a href="#about"        class="hover:text-white transition-colors duration-200 cursor-pointer">About</a></li>
+      <li><a href="#dishes"       class="hover:text-white transition-colors duration-200 cursor-pointer">Dishes</a></li>
+      <li><a href="#drinks"       class="hover:text-white transition-colors duration-200 cursor-pointer">Drinks</a></li>
+      <li><a href="#menu"         class="hover:text-white transition-colors duration-200 cursor-pointer">Menu</a></li>
+      <li>
+        <a href="#reservations"
+           class="border border-ardor-red text-ardor-red px-5 py-2 rounded-full hover:bg-ardor-red hover:text-white transition-all duration-200 cursor-pointer">
+          Reserve
+        </a>
+      </li>
+    </ul>
+
+    <!-- Mobile hamburger -->
+    <button id="menu-btn" class="md:hidden flex flex-col gap-1.5 cursor-pointer p-2" aria-label="Open navigation menu">
+      <span class="w-6 h-0.5 bg-white block"></span>
+      <span class="w-6 h-0.5 bg-white block"></span>
+      <span class="w-4 h-0.5 bg-white block"></span>
+    </button>
+  </div>
+
+  <!-- Mobile drawer -->
+  <div id="mobile-drawer" class="hidden md:hidden mt-4 pb-4 border-t border-white/10">
+    <ul class="flex flex-col gap-4 pt-4 px-2 font-montserrat text-xs font-medium tracking-widest uppercase text-ardor-muted">
+      <li><a href="#about"        class="block hover:text-white transition-colors duration-200 cursor-pointer" onclick="closeMobileMenu()">About</a></li>
+      <li><a href="#dishes"       class="block hover:text-white transition-colors duration-200 cursor-pointer" onclick="closeMobileMenu()">Dishes</a></li>
+      <li><a href="#drinks"       class="block hover:text-white transition-colors duration-200 cursor-pointer" onclick="closeMobileMenu()">Drinks</a></li>
+      <li><a href="#menu"         class="block hover:text-white transition-colors duration-200 cursor-pointer" onclick="closeMobileMenu()">Menu</a></li>
+      <li>
+        <a href="#reservations"
+           class="inline-block border border-ardor-red text-ardor-red px-5 py-2 rounded-full hover:bg-ardor-red hover:text-white transition-all duration-200 cursor-pointer"
+           onclick="closeMobileMenu()">Reserve</a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section id="hero" class="relative min-h-screen flex flex-col items-center justify-center bg-ardor-dark overflow-hidden">
+
+  <!-- Ember particles container -->
+  <div id="particles" class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true"></div>
+
+  <!-- Subtle radial background glow -->
+  <div class="absolute inset-0 opacity-10 pointer-events-none" aria-hidden="true"
+       style="background: radial-gradient(ellipse 60% 50% at 50% 60%, #E63946 0%, transparent 70%), radial-gradient(ellipse 40% 30% at 80% 20%, #D4AF37 0%, transparent 60%);"></div>
+
+  <!-- Hero content -->
+  <div class="relative z-10 text-center px-6 flex flex-col items-center">
+
+    <!-- Eyebrow label -->
+    <p class="font-montserrat text-xs font-medium tracking-[0.45em] uppercase text-ardor-muted mb-8 select-none">
+      Madrid · Est. 2018
+    </p>
+
+    <!-- Main wordmark -->
+    <h1 class="font-cormorant font-bold italic leading-none text-white select-none mb-4"
+        style="font-size: clamp(5rem, 16vw, 13rem); letter-spacing: -0.02em; text-shadow: 0 0 80px rgba(230,57,70,0.2);">
+      ARD<span class="text-ardor-red" style="text-shadow: 0 0 40px rgba(230,57,70,0.6);">O</span>R
+    </h1>
+
+    <!-- Tagline -->
+    <p class="font-cormorant italic text-ardor-muted mb-10 tracking-wide select-none"
+       style="font-size: clamp(1.1rem, 2.5vw, 1.75rem);">
+      Where Passion Meets the Plate
+    </p>
+
+    <!-- 3D rotating centrepiece dish -->
+    <div class="relative my-6" style="perspective: 900px;" aria-label="ARDOR signature dish">
+      <div class="w-44 h-44 md:w-60 md:h-60 rounded-full overflow-hidden border-2 border-ardor-gold/50"
+           style="animation: dish-spin 10s linear infinite, hero-glow-pulse 3s ease-in-out infinite; transform-style: preserve-3d;">
+        <img src="https://images.unsplash.com/photo-1534080564583-6be75777b70a?w=512&q=80"
+             alt="Signature paella dish — ARDOR"
+             class="w-full h-full object-cover" />
+      </div>
+      <!-- Gold orbit ring -->
+      <div class="absolute -inset-3 rounded-full border border-ardor-gold/20 pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -inset-6 rounded-full border border-ardor-red/10 pointer-events-none" aria-hidden="true"></div>
+    </div>
+
+    <!-- Horizontal divider -->
+    <div class="flex items-center gap-4 my-6 w-48 opacity-30" aria-hidden="true">
+      <div class="flex-1 h-px bg-ardor-gold"></div>
+      <div class="w-1 h-1 rounded-full bg-ardor-gold"></div>
+      <div class="flex-1 h-px bg-ardor-gold"></div>
+    </div>
+
+    <!-- CTA -->
+    <a href="#reservations"
+       class="font-montserrat text-xs font-medium tracking-[0.35em] uppercase bg-ardor-red text-white px-12 py-4 hover:bg-white hover:text-ardor-dark transition-all duration-300 cursor-pointer mt-2 inline-block">
+      Reserve a Table
+    </a>
+
+    <!-- Secondary CTA -->
+    <a href="#dishes"
+       class="font-montserrat text-xs tracking-widest uppercase text-ardor-muted hover:text-white transition-colors duration-200 cursor-pointer mt-5 inline-block">
+      Explore the Menu
+    </a>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-30 pointer-events-none" aria-hidden="true">
+    <span class="font-montserrat text-xs tracking-[0.3em] uppercase text-ardor-muted">Scroll</span>
+    <svg style="animation: bounce-y 1.8s ease-in-out infinite;" width="14" height="22" viewBox="0 0 14 22" fill="none">
+      <path d="M7 0v16M1 10l6 6 6-6" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     ABOUT
+════════════════════════════════════════ -->
+<section id="about" class="bg-white py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+
+    <!-- Left: Quote + bio -->
+    <div class="reveal">
+      <div class="flex gap-6 items-start">
+        <!-- Red vertical rule -->
+        <div class="w-0.5 self-stretch bg-ardor-red flex-shrink-0 rounded"></div>
+        <div>
+          <p class="font-cormorant italic text-ardor-dark leading-tight mb-6"
+             style="font-size: clamp(2rem, 4.5vw, 3.25rem);">
+            "Fire. Flavor.<br/>Feeling."
+          </p>
+          <p class="font-montserrat text-gray-500 text-sm leading-relaxed mb-10 max-w-sm" style="line-height: 1.8;">
+            Born in the kitchens of Madrid, ARDOR brings the untamed spirit of Spanish cuisine to every plate. We cook with charcoal, patience, and a relentless obsession with flavour — from the finest Ibérico to the freshest coastal catch.
+          </p>
+          <!-- Chef credit -->
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full overflow-hidden ring-2 ring-ardor-red ring-offset-2">
+              <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=96&q=80"
+                   alt="Chef Alejandro Vega, Executive Chef and Founder of ARDOR"
+                   class="w-full h-full object-cover" />
+            </div>
+            <div>
+              <p class="font-cormorant font-semibold text-ardor-dark text-lg leading-tight">Chef Alejandro Vega</p>
+              <p class="font-montserrat text-xs text-gray-400 tracking-widest uppercase mt-0.5">Executive Chef & Founder</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Atmospheric photo -->
+    <div class="reveal" style="animation-delay: 0.15s;">
+      <div class="relative overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80"
+             alt="ARDOR open kitchen with wood fire cooking, Madrid"
+             class="w-full h-80 md:h-[30rem] object-cover" />
+        <!-- Dark caption overlay -->
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+          <p class="font-montserrat text-xs tracking-[0.4em] uppercase text-white/60">Open Kitchen · Madrid, Spain</p>
+        </div>
+        <!-- Red accent corner -->
+        <div class="absolute top-0 left-0 w-12 h-1 bg-ardor-red"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Stats bar -->
+  <div class="max-w-7xl mx-auto px-6 mt-20">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-0 border border-gray-100 reveal">
+      <div class="text-center py-8 px-4 border-r border-gray-100">
+        <p class="font-cormorant font-bold text-ardor-dark" style="font-size: 2.5rem;">12</p>
+        <p class="font-montserrat text-xs tracking-widest uppercase text-gray-400 mt-1">Years of Passion</p>
+      </div>
+      <div class="text-center py-8 px-4 md:border-r border-gray-100">
+        <p class="font-cormorant font-bold text-ardor-red" style="font-size: 2.5rem;">2</p>
+        <p class="font-montserrat text-xs tracking-widest uppercase text-gray-400 mt-1">Michelin Stars</p>
+      </div>
+      <div class="text-center py-8 px-4 border-r border-t md:border-t-0 border-gray-100">
+        <p class="font-cormorant font-bold text-ardor-dark" style="font-size: 2.5rem;">48</p>
+        <p class="font-montserrat text-xs tracking-widest uppercase text-gray-400 mt-1">Seats Only</p>
+      </div>
+      <div class="text-center py-8 px-4 border-t md:border-t-0 border-gray-100">
+        <p class="font-cormorant font-bold text-ardor-dark" style="font-size: 2.5rem;">100%</p>
+        <p class="font-montserrat text-xs tracking-widest uppercase text-gray-400 mt-1">Spanish Sourced</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     SIGNATURE DISHES
+════════════════════════════════════════ -->
+<section id="dishes" class="bg-ardor-mid py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <!-- Section header -->
+    <div class="text-center mb-16 reveal">
+      <p class="font-montserrat text-xs tracking-[0.45em] uppercase text-ardor-red mb-3">Our Specialities</p>
+      <h2 class="font-cormorant font-bold text-white" style="font-size: clamp(2.5rem, 5vw, 4rem);">Platos Estrella</h2>
+      <div class="w-16 h-px bg-ardor-gold mx-auto mt-5 mb-5"></div>
+      <p class="font-montserrat text-ardor-muted text-sm max-w-md mx-auto" style="line-height: 1.8;">
+        Hover to let the plates spin. Each dish is a love letter to Spain.
+      </p>
+    </div>
+
+    <!-- Dishes grid -->
+    <div class="grid md:grid-cols-3 gap-8">
+
+      <!-- Dish 1 — Paella -->
+      <article class="plate-spin group cursor-pointer reveal" style="animation-delay: 0.05s;">
+        <div class="bg-ardor-dark border border-white/5 hover:border-ardor-red/50 transition-all duration-300 overflow-hidden">
+          <div class="h-64 flex items-center justify-center bg-gradient-to-b from-black/20 to-black/50 p-8 relative">
+            <img src="https://images.unsplash.com/photo-1534080564583-6be75777b70a?w=400&q=80"
+                 alt="Paella Valenciana — ARDOR signature dish"
+                 class="w-40 h-40 rounded-full object-cover border-2 border-ardor-gold/40 shadow-2xl" />
+            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                 style="background: radial-gradient(circle at center, rgba(230,57,70,0.15) 0%, transparent 70%);"
+                 aria-hidden="true"></div>
+          </div>
+          <div class="p-6 border-t border-white/5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-cormorant font-semibold text-white text-xl leading-tight">Paella Valenciana</h3>
+              <span class="font-montserrat text-ardor-gold text-sm font-medium ml-3 flex-shrink-0">€28</span>
+            </div>
+            <p class="font-montserrat text-ardor-muted text-xs leading-relaxed" style="line-height: 1.7;">
+              Saffron bomba rice, free-range rabbit, green beans, slow-cooked over orange wood fire.
+            </p>
+            <div class="mt-4 flex items-center gap-2">
+              <div class="w-4 h-px bg-ardor-red"></div>
+              <span class="font-montserrat text-xs text-ardor-red tracking-widest uppercase">Chef's pick</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Dish 2 — Secreto Ibérico -->
+      <article class="plate-spin group cursor-pointer reveal" style="animation-delay: 0.15s;">
+        <div class="bg-ardor-dark border border-white/5 hover:border-ardor-red/50 transition-all duration-300 overflow-hidden">
+          <div class="h-64 flex items-center justify-center bg-gradient-to-b from-black/20 to-black/50 p-8 relative">
+            <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400&q=80"
+                 alt="Secreto Ibérico — charcoal-grilled Ibérico pork"
+                 class="w-40 h-40 rounded-full object-cover border-2 border-ardor-gold/40 shadow-2xl" />
+            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                 style="background: radial-gradient(circle at center, rgba(230,57,70,0.15) 0%, transparent 70%);"
+                 aria-hidden="true"></div>
+          </div>
+          <div class="p-6 border-t border-white/5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-cormorant font-semibold text-white text-xl leading-tight">Secreto Ibérico</h3>
+              <span class="font-montserrat text-ardor-gold text-sm font-medium ml-3 flex-shrink-0">€34</span>
+            </div>
+            <p class="font-montserrat text-ardor-muted text-xs leading-relaxed" style="line-height: 1.7;">
+              Hidden cut of pure-bred Ibérico pork, charcoal grilled, Pedro Ximénez reduction, roasted peppers.
+            </p>
+            <div class="mt-4 flex items-center gap-2">
+              <div class="w-4 h-px bg-ardor-gold"></div>
+              <span class="font-montserrat text-xs text-ardor-gold tracking-widest uppercase">Award winning</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Dish 3 — Gambas -->
+      <article class="plate-spin group cursor-pointer reveal" style="animation-delay: 0.25s;">
+        <div class="bg-ardor-dark border border-white/5 hover:border-ardor-red/50 transition-all duration-300 overflow-hidden">
+          <div class="h-64 flex items-center justify-center bg-gradient-to-b from-black/20 to-black/50 p-8 relative">
+            <img src="https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&q=80"
+                 alt="Gambas al Ajillo — wild Atlantic prawns in garlic"
+                 class="w-40 h-40 rounded-full object-cover border-2 border-ardor-gold/40 shadow-2xl" />
+            <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                 style="background: radial-gradient(circle at center, rgba(230,57,70,0.15) 0%, transparent 70%);"
+                 aria-hidden="true"></div>
+          </div>
+          <div class="p-6 border-t border-white/5">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-cormorant font-semibold text-white text-xl leading-tight">Gambas al Ajillo</h3>
+              <span class="font-montserrat text-ardor-gold text-sm font-medium ml-3 flex-shrink-0">€22</span>
+            </div>
+            <p class="font-montserrat text-ardor-muted text-xs leading-relaxed" style="line-height: 1.7;">
+              Wild Atlantic prawns, sizzling in garlic, guindilla chilli, dry sherry, served in a clay cazuela.
+            </p>
+            <div class="mt-4 flex items-center gap-2">
+              <div class="w-4 h-px bg-ardor-red"></div>
+              <span class="font-montserrat text-xs text-ardor-red tracking-widest uppercase">Most ordered</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     DRINKS & BAR
+════════════════════════════════════════ -->
+<section id="drinks" class="bg-ardor-darker py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <!-- Section header -->
+    <div class="text-center mb-16 reveal">
+      <p class="font-montserrat text-xs tracking-[0.45em] uppercase text-ardor-red mb-3">Cocktails & Wine</p>
+      <h2 class="font-cormorant font-bold text-white" style="font-size: clamp(2.5rem, 5vw, 4rem);">La Barra</h2>
+      <div class="w-16 h-px bg-ardor-gold mx-auto mt-5 mb-5"></div>
+      <p class="font-montserrat text-ardor-muted text-sm max-w-sm mx-auto" style="line-height: 1.8;">
+        Handcrafted cocktails inspired by the soul of Spain. Hover a glass to feel the splash.
+      </p>
+    </div>
+
+    <!-- Drink cards -->
+    <div class="grid md:grid-cols-3 gap-8">
+
+      <!-- Drink 1 -->
+      <div class="drink-card reveal group" style="animation-delay: 0.05s;">
+        <div class="border border-white/5 hover:border-ardor-red/30 transition-colors duration-300 overflow-hidden">
+          <div class="overflow-hidden h-72 relative">
+            <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=600&q=80"
+                 alt="Sangria Ardiente — ARDOR signature cocktail"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ardor-darker/80 to-transparent"></div>
+            <div class="absolute bottom-4 left-4">
+              <span class="font-montserrat text-xs tracking-widest uppercase text-ardor-red bg-ardor-darker/80 px-3 py-1">Signature</span>
+            </div>
+          </div>
+          <div class="p-6 bg-ardor-dark">
+            <h3 class="font-cormorant font-semibold text-white text-2xl mb-1">Sangria Ardiente</h3>
+            <p class="font-montserrat text-ardor-muted text-xs leading-relaxed mt-2" style="line-height: 1.7;">
+              Tempranillo, blood orange, cinnamon, vanilla, seasonal berries. Served in a hand-blown glass pitcher.
+            </p>
+            <p class="font-montserrat text-ardor-gold text-sm mt-4 font-medium">€14 / glass · €38 / pitcher</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drink 2 -->
+      <div class="drink-card reveal group" style="animation-delay: 0.15s;">
+        <div class="border border-white/5 hover:border-ardor-red/30 transition-colors duration-300 overflow-hidden">
+          <div class="overflow-hidden h-72 relative">
+            <img src="https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=600&q=80"
+                 alt="Cava Blanco — refreshing Spanish sparkling cocktail"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ardor-darker/80 to-transparent"></div>
+            <div class="absolute bottom-4 left-4">
+              <span class="font-montserrat text-xs tracking-widest uppercase text-white bg-ardor-darker/80 px-3 py-1">Refreshing</span>
+            </div>
+          </div>
+          <div class="p-6 bg-ardor-dark">
+            <h3 class="font-cormorant font-semibold text-white text-2xl mb-1">Cava Blanco</h3>
+            <p class="font-montserrat text-ardor-muted text-xs leading-relaxed mt-2" style="line-height: 1.7;">
+              Cava Brut, elderflower, cucumber, fresh mint, splash of premium tonic. Light, effervescent, unforgettable.
+            </p>
+            <p class="font-montserrat text-ardor-gold text-sm mt-4 font-medium">€13 / glass</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drink 3 -->
+      <div class="drink-card reveal group" style="animation-delay: 0.25s;">
+        <div class="border border-white/5 hover:border-ardor-red/30 transition-colors duration-300 overflow-hidden">
+          <div class="overflow-hidden h-72 relative">
+            <img src="https://images.unsplash.com/photo-1559628233-100c798642d4?w=600&q=80"
+                 alt="Fuego Negro — bold mezcal cocktail with charcoal"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ardor-darker/80 to-transparent"></div>
+            <div class="absolute bottom-4 left-4">
+              <span class="font-montserrat text-xs tracking-widest uppercase text-ardor-gold bg-ardor-darker/80 px-3 py-1">Bold</span>
+            </div>
+          </div>
+          <div class="p-6 bg-ardor-dark">
+            <h3 class="font-cormorant font-semibold text-white text-2xl mb-1">Fuego Negro</h3>
+            <p class="font-montserrat text-ardor-muted text-xs leading-relaxed mt-2" style="line-height: 1.7;">
+              Mezcal, activated charcoal, smoked honey syrup, fresh lime. Chilli salt rim. A cocktail as dramatic as Madrid.
+            </p>
+            <p class="font-montserrat text-ardor-gold text-sm mt-4 font-medium">€16 / glass</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     MENU PREVIEW
+════════════════════════════════════════ -->
+<section id="menu" class="bg-white py-24 md:py-32">
+  <div class="max-w-3xl mx-auto px-6">
+
+    <!-- Section header -->
+    <div class="text-center mb-12 reveal">
+      <p class="font-montserrat text-xs tracking-[0.45em] uppercase text-ardor-red mb-3">Explore</p>
+      <h2 class="font-cormorant font-bold text-ardor-dark" style="font-size: clamp(2.5rem, 5vw, 4rem);">Nuestra Carta</h2>
+      <div class="w-16 h-px bg-ardor-red mx-auto mt-5"></div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="flex border-b border-gray-200 mb-10 reveal overflow-x-auto" role="tablist" aria-label="Menu categories">
+      <button onclick="switchTab('tapas')"   id="tab-tapas"
+              class="tab-btn font-montserrat text-xs tracking-[0.3em] uppercase px-6 py-3 border-b-2 border-ardor-red text-ardor-dark font-medium cursor-pointer whitespace-nowrap transition-all duration-200"
+              role="tab" aria-selected="true" aria-controls="panel-tapas">Tapas</button>
+      <button onclick="switchTab('mains')"   id="tab-mains"
+              class="tab-btn font-montserrat text-xs tracking-[0.3em] uppercase px-6 py-3 border-b-2 border-transparent text-gray-400 hover:text-ardor-dark cursor-pointer whitespace-nowrap transition-all duration-200"
+              role="tab" aria-selected="false" aria-controls="panel-mains">Mains</button>
+      <button onclick="switchTab('postres')" id="tab-postres"
+              class="tab-btn font-montserrat text-xs tracking-[0.3em] uppercase px-6 py-3 border-b-2 border-transparent text-gray-400 hover:text-ardor-dark cursor-pointer whitespace-nowrap transition-all duration-200"
+              role="tab" aria-selected="false" aria-controls="panel-postres">Postres</button>
+      <button onclick="switchTab('bebidas')" id="tab-bebidas"
+              class="tab-btn font-montserrat text-xs tracking-[0.3em] uppercase px-6 py-3 border-b-2 border-transparent text-gray-400 hover:text-ardor-dark cursor-pointer whitespace-nowrap transition-all duration-200"
+              role="tab" aria-selected="false" aria-controls="panel-bebidas">Bebidas</button>
+    </div>
+
+    <!-- Tapas -->
+    <div id="panel-tapas" class="tab-panel active" role="tabpanel" aria-labelledby="tab-tapas">
+      <ul class="space-y-0">
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Pan con Tomate</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Sourdough, grated heirloom tomato, Arbequina oil, sea salt</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€8</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Patatas Bravas</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Crispy potatoes, smoky bravas sauce, garlic alioli</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€9</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Croquetas de Jamón</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Hand-rolled jamón ibérico croquettes, béchamel, crispy crumb</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€12</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Pimientos de Padrón</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Blistered Padrón peppers, flor de sal, lemon zest</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€9</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Mains -->
+    <div id="panel-mains" class="tab-panel" role="tabpanel" aria-labelledby="tab-mains">
+      <ul class="space-y-0">
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Paella Valenciana</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Saffron bomba rice, rabbit, beans, orange wood fire — for 2</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€56</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Secreto Ibérico</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Charcoal-grilled Ibérico pork, PX reduction, roasted peppers</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€34</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Lubina a la Sal</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Whole sea bass baked in salt crust, garlic butter, capers</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€38</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Cochinillo Asado</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Segovian suckling pig, slow-roasted 6 hours, apple compote</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€42</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Postres -->
+    <div id="panel-postres" class="tab-panel" role="tabpanel" aria-labelledby="tab-postres">
+      <ul class="space-y-0">
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Crema Catalana</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Classic custard, caramelised sugar crust, orange zest</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€9</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Churros con Chocolate</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Fried dough, cinnamon sugar, thick dark chocolate dipping sauce</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€11</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Tarta de Santiago</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Almond cake, powdered sugar, Pedro Ximénez ice cream</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€10</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bebidas -->
+    <div id="panel-bebidas" class="tab-panel" role="tabpanel" aria-labelledby="tab-bebidas">
+      <ul class="space-y-0">
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Sangria Ardiente</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">House red wine, blood orange, cinnamon, seasonal berries</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€14</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5 border-b border-dashed border-gray-100">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Rioja Reserva</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Bodegas Muga, aged 18 months in oak, deep cherry and tobacco notes</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€12</span>
+        </li>
+        <li class="flex justify-between items-baseline py-5">
+          <div class="pr-6">
+            <p class="font-cormorant font-semibold text-ardor-dark text-xl">Agua de Valencia</p>
+            <p class="font-montserrat text-gray-400 text-xs mt-1" style="line-height:1.6;">Fresh orange juice, Cava, vodka, gin — Valencia's signature serve</p>
+          </div>
+          <span class="font-montserrat text-ardor-red text-sm font-medium flex-shrink-0">€13</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     RESERVATIONS
+════════════════════════════════════════ -->
+<section id="reservations" class="bg-ardor-dark py-24 md:py-32">
+  <div class="max-w-xl mx-auto px-6">
+
+    <!-- Section header -->
+    <div class="text-center mb-12 reveal">
+      <p class="font-montserrat text-xs tracking-[0.45em] uppercase text-ardor-red mb-3">Join Us</p>
+      <h2 class="font-cormorant font-bold text-white" style="font-size: clamp(2.5rem, 5vw, 4rem);">Haz Tu Reserva</h2>
+      <div class="w-16 h-px bg-ardor-gold mx-auto mt-5 mb-5"></div>
+      <p class="font-montserrat text-ardor-muted text-sm" style="line-height:1.8;">
+        Reserve your table at ARDOR. We look forward to welcoming you.
+      </p>
+    </div>
+
+    <!-- Form -->
+    <form class="reveal space-y-8" id="reservation-form" onsubmit="handleReservation(event)" novalidate>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div>
+          <label for="res-name" class="block font-montserrat text-xs tracking-widest uppercase text-ardor-muted mb-3">Full Name</label>
+          <input id="res-name" name="name" type="text" required autocomplete="name"
+                 placeholder="Ana García"
+                 class="w-full bg-transparent border-b border-white/20 text-white font-montserrat text-sm py-2 outline-none placeholder:text-white/20 cursor-text transition-colors duration-200" />
+        </div>
+        <div>
+          <label for="res-email" class="block font-montserrat text-xs tracking-widest uppercase text-ardor-muted mb-3">Email</label>
+          <input id="res-email" name="email" type="email" required autocomplete="email"
+                 placeholder="ana@example.com"
+                 class="w-full bg-transparent border-b border-white/20 text-white font-montserrat text-sm py-2 outline-none placeholder:text-white/20 cursor-text transition-colors duration-200" />
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div>
+          <label for="res-date" class="block font-montserrat text-xs tracking-widest uppercase text-ardor-muted mb-3">Date</label>
+          <input id="res-date" name="date" type="date" required
+                 class="w-full bg-transparent border-b border-white/20 text-white font-montserrat text-sm py-2 outline-none cursor-pointer transition-colors duration-200 [color-scheme:dark]" />
+        </div>
+        <div>
+          <label for="res-time" class="block font-montserrat text-xs tracking-widest uppercase text-ardor-muted mb-3">Time</label>
+          <select id="res-time" name="time" required
+                  class="w-full bg-ardor-dark border-b border-white/20 text-white font-montserrat text-sm py-2 outline-none cursor-pointer appearance-none transition-colors duration-200">
+            <option value="" disabled selected class="text-ardor-muted bg-ardor-dark">Select time</option>
+            <option value="19:00" class="bg-ardor-dark">7:00 PM</option>
+            <option value="19:30" class="bg-ardor-dark">7:30 PM</option>
+            <option value="20:00" class="bg-ardor-dark">8:00 PM</option>
+            <option value="20:30" class="bg-ardor-dark">8:30 PM</option>
+            <option value="21:00" class="bg-ardor-dark">9:00 PM</option>
+            <option value="21:30" class="bg-ardor-dark">9:30 PM</option>
+            <option value="22:00" class="bg-ardor-dark">10:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="res-guests" class="block font-montserrat text-xs tracking-widest uppercase text-ardor-muted mb-3">Guests</label>
+        <select id="res-guests" name="guests" required
+                class="w-full bg-ardor-dark border-b border-white/20 text-white font-montserrat text-sm py-2 outline-none cursor-pointer appearance-none transition-colors duration-200">
+          <option value="" disabled selected class="text-ardor-muted bg-ardor-dark">Number of guests</option>
+          <option value="1" class="bg-ardor-dark">1 Guest</option>
+          <option value="2" class="bg-ardor-dark">2 Guests</option>
+          <option value="3" class="bg-ardor-dark">3 Guests</option>
+          <option value="4" class="bg-ardor-dark">4 Guests</option>
+          <option value="5" class="bg-ardor-dark">5 Guests</option>
+          <option value="6" class="bg-ardor-dark">6 Guests</option>
+          <option value="7+" class="bg-ardor-dark">7+ Guests (please call)</option>
+        </select>
+      </div>
+
+      <div class="pt-4 text-center">
+        <button id="res-submit" type="submit"
+                class="font-montserrat text-xs tracking-[0.35em] uppercase bg-ardor-gold text-ardor-dark px-14 py-4 font-medium hover:bg-ardor-red hover:text-white transition-all duration-300 cursor-pointer w-full md:w-auto">
+          Confirm Reservation
+        </button>
+      </div>
+
+      <!-- Success message -->
+      <div id="res-success" class="hidden text-center pt-4">
+        <p class="font-cormorant italic text-ardor-gold text-2xl">¡Perfecto! Your table is reserved.</p>
+        <p class="font-montserrat text-ardor-muted text-xs mt-3">A confirmation will be sent to your email shortly.</p>
+      </div>
+
+    </form>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="bg-ardor-mid pt-0 pb-0">
+  <!-- Red rule -->
+  <div class="w-full h-px bg-ardor-red"></div>
+
+  <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12 py-16">
+
+    <!-- Brand col -->
+    <div>
+      <p class="font-cormorant font-bold text-white tracking-widest mb-2" style="font-size: 2rem;">ARD<span class="text-ardor-red">O</span>R</p>
+      <p class="font-cormorant italic text-ardor-muted text-base mb-8">Where Passion Meets the Plate</p>
+      <div class="flex gap-5">
+        <!-- Instagram -->
+        <a href="#" aria-label="ARDOR on Instagram"
+           class="text-ardor-muted hover:text-ardor-red transition-colors duration-200 cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
+        </a>
+        <!-- Facebook -->
+        <a href="#" aria-label="ARDOR on Facebook"
+           class="text-ardor-muted hover:text-ardor-red transition-colors duration-200 cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+          </svg>
+        </a>
+        <!-- Location pin (TripAdvisor stand-in) -->
+        <a href="#" aria-label="ARDOR on TripAdvisor"
+           class="text-ardor-muted hover:text-ardor-red transition-colors duration-200 cursor-pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Nav col -->
+    <div>
+      <h4 class="font-montserrat text-xs tracking-[0.4em] uppercase text-ardor-red mb-6">Navigate</h4>
+      <ul class="space-y-3 font-montserrat text-sm text-ardor-muted">
+        <li><a href="#about"        class="hover:text-white transition-colors duration-200 cursor-pointer">About</a></li>
+        <li><a href="#dishes"       class="hover:text-white transition-colors duration-200 cursor-pointer">Signature Dishes</a></li>
+        <li><a href="#drinks"       class="hover:text-white transition-colors duration-200 cursor-pointer">Drinks & Bar</a></li>
+        <li><a href="#menu"         class="hover:text-white transition-colors duration-200 cursor-pointer">Full Menu</a></li>
+        <li><a href="#reservations" class="hover:text-white transition-colors duration-200 cursor-pointer">Reservations</a></li>
+      </ul>
+    </div>
+
+    <!-- Contact col -->
+    <div>
+      <h4 class="font-montserrat text-xs tracking-[0.4em] uppercase text-ardor-red mb-6">Find Us</h4>
+      <address class="not-italic font-montserrat text-sm text-ardor-muted space-y-2 leading-relaxed">
+        <p>Calle de la Pasión, 14</p>
+        <p>28001 Madrid, Spain</p>
+        <p class="pt-2">
+          <a href="tel:+34912345678" class="hover:text-white transition-colors duration-200 cursor-pointer">+34 91 234 56 78</a>
+        </p>
+        <p>
+          <a href="mailto:hola@ardor.es" class="hover:text-white transition-colors duration-200 cursor-pointer">hola@ardor.es</a>
+        </p>
+      </address>
+      <div class="mt-6 font-montserrat text-xs text-ardor-muted space-y-1.5">
+        <p><span class="text-white font-medium">Mon – Thu</span>&nbsp;&nbsp;7:00 PM – 11:00 PM</p>
+        <p><span class="text-white font-medium">Fri – Sat</span>&nbsp;&nbsp;&nbsp;7:00 PM – 12:30 AM</p>
+        <p><span class="text-white font-medium">Sunday</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Closed</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col md:flex-row justify-between items-center gap-3">
+      <p class="font-montserrat text-xs text-ardor-muted">© 2026 ARDOR Madrid. All rights reserved.</p>
+      <p class="font-montserrat text-xs text-ardor-muted">Crafted with passion in Madrid</p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+  // ─── Navbar: glassmorphism on scroll ───
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      navbar.classList.add('bg-black/75', 'backdrop-blur-md', 'shadow-lg', 'py-3');
+      navbar.classList.remove('py-5');
+    } else {
+      navbar.classList.remove('bg-black/75', 'backdrop-blur-md', 'shadow-lg', 'py-3');
+      navbar.classList.add('py-5');
+    }
+  }, { passive: true });
+
+  // ─── Mobile menu ───
+  const menuBtn = document.getElementById('menu-btn');
+  const mobileDrawer = document.getElementById('mobile-drawer');
+  menuBtn.addEventListener('click', () => {
+    mobileDrawer.classList.toggle('hidden');
+  });
+  function closeMobileMenu() {
+    mobileDrawer.classList.add('hidden');
+  }
+
+  // ─── Ember particles ───
+  (function spawnParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 16; i++) {
+      const el       = document.createElement('span');
+      const size     = Math.random() * 4 + 1.5;
+      const delay    = Math.random() * 6;
+      const duration = Math.random() * 3 + 3.5;
+      const left     = Math.random() * 90 + 5;
+      const bottom   = Math.random() * 30 + 10;
+      el.style.cssText = `
+        position: absolute;
+        bottom: ${bottom}%;
+        left: ${left}%;
+        width: ${size}px;
+        height: ${size}px;
+        border-radius: 50%;
+        background: ${Math.random() > 0.55 ? '#E63946' : '#D4AF37'};
+        animation: ember-float ${duration}s ease-out ${delay}s infinite;
+        pointer-events: none;
+        will-change: transform, opacity;
+      `;
+      container.appendChild(el);
+    }
+  })();
+
+  // ─── Scroll reveals (IntersectionObserver) ───
+  document.addEventListener('DOMContentLoaded', () => {
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer  = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+  });
+
+  // ─── Menu tabs ───
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('border-ardor-red', 'text-ardor-dark', 'font-medium');
+      b.classList.add('border-transparent', 'text-gray-400');
+      b.setAttribute('aria-selected', 'false');
+    });
+    const panel = document.getElementById('panel-' + name);
+    const btn   = document.getElementById('tab-' + name);
+    if (panel) panel.classList.add('active');
+    if (btn) {
+      btn.classList.add('border-ardor-red', 'text-ardor-dark', 'font-medium');
+      btn.classList.remove('border-transparent', 'text-gray-400');
+      btn.setAttribute('aria-selected', 'true');
+    }
+  }
+
+  // ─── Reservation form ───
+  function handleReservation(e) {
+    e.preventDefault();
+    const btn = document.getElementById('res-submit');
+    btn.textContent = 'Reserving…';
+    btn.disabled = true;
+    btn.classList.add('opacity-60', 'cursor-not-allowed');
+    setTimeout(() => {
+      document.querySelectorAll('#reservation-form input, #reservation-form select').forEach(el => {
+        el.disabled = true;
+      });
+      btn.style.display = 'none';
+      document.getElementById('res-success').classList.remove('hidden');
+    }, 1400);
+  }
+</script>
+
+</body>
+</html>
